@@ -1,0 +1,19 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Environment and secrets
+.env
+.env.*
+*.local
+*.secret
+
+# Temporary exports
+*.log
+*.tmp
+*.bak
+
+# n8n local artifacts
+*.sqlite
