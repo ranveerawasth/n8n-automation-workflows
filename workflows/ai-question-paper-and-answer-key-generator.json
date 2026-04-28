@@ -1,0 +1,843 @@
+﻿{
+    "name":  "Ai Question paper maker",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "updates":  "message",
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.telegramTrigger",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       -512,
+                                       304
+                                   ],
+                      "id":  "5a149945-e32f-4da7-8fce-c1e8b9af9697",
+                      "name":  "Telegram Trigger"
+                  },
+                  {
+                      "parameters":  {
+                                         "rules":  {
+                                                       "values":  [
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  2
+                                                                                                         },
+                                                                                             "conditions":  {
+                                                                                                                "leftValue":  "={{ $(\u0027Telegram Trigger\u0027).item.json.message.text.toLowerCase() }}",
+                                                                                                                "rightValue":  "=^\\s*(hi|hello|start|help|menu)\\s*$",
+                                                                                                                "operator":  {
+                                                                                                                                 "type":  "string",
+                                                                                                                                 "operation":  "regex"
+                                                                                                                             },
+                                                                                                                "id":  "126eb6b2-f5e7-4553-8cf2-a00d171a6607"
+                                                                                                            },
+                                                                                             "combinator":  "and"
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "welcome hi,hello"
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  2
+                                                                                                         },
+                                                                                             "conditions":  {
+                                                                                                                "id":  "475ca460-a763-4ab2-8d9e-053a758e22df",
+                                                                                                                "leftValue":  "={{ $(\u0027Telegram Trigger\u0027).item.json.message.text.length }}",
+                                                                                                                "rightValue":  "={{ 4 }}",
+                                                                                                                "operator":  {
+                                                                                                                                 "type":  "number",
+                                                                                                                                 "operation":  "lt"
+                                                                                                                             }
+                                                                                                            },
+                                                                                             "combinator":  "and"
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "miss spelling hii or hee"
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  2
+                                                                                                         },
+                                                                                             "conditions":  {
+                                                                                                                "id":  "8956ac04-bd62-4742-aea0-8ab873b139ae",
+                                                                                                                "leftValue":  "={{ $json.message.photo ? $json.message.photo[0].file_id : \"\" }}",
+                                                                                                                "rightValue":  "",
+                                                                                                                "operator":  {
+                                                                                                                                 "type":  "string",
+                                                                                                                                 "operation":  "notEmpty",
+                                                                                                                                 "singleValue":  true
+                                                                                                                             }
+                                                                                                            },
+                                                                                             "combinator":  "and"
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "Photo send"
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  2
+                                                                                                         },
+                                                                                             "conditions":  {
+                                                                                                                "id":  "fa1fa927-d446-4903-aa3d-d2ed6412d838",
+                                                                                                                "leftValue":  "={{ $(\u0027Telegram Trigger\u0027).item.json.message.text.toLowerCase() }}",
+                                                                                                                "rightValue":  "=^\\s*(hi|hello|start|help|menu)\\s*$",
+                                                                                                                "operator":  {
+                                                                                                                                 "type":  "string",
+                                                                                                                                 "operation":  "notRegex"
+                                                                                                                             }
+                                                                                                            },
+                                                                                             "combinator":  "and"
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "paper request"
+                                                                      }
+                                                                  ]
+                                                   },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.switch",
+                      "typeVersion":  3.3,
+                      "position":  [
+                                       -288,
+                                       272
+                                   ],
+                      "id":  "587f3a56-1158-4d2c-9c66-47ac0ede29b4",
+                      "name":  "Switch"
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  "openai/gpt-oss-20b",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGroq",
+                      "typeVersion":  1,
+                      "position":  [
+                                       16,
+                                       416
+                                   ],
+                      "id":  "aabc046e-3c76-44e0-8a0b-7f48da621c81",
+                      "name":  "Groq Chat Model"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "sendDocument",
+                                         "chatId":  "={{ $(\u0027Telegram Trigger\u0027).item.json.message.chat.id }}",
+                                         "binaryData":  true,
+                                         "additionalFields":  {
+                                                                  "caption":  "Here is your generated paper! ðŸ“„"
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       3584,
+                                       208
+                                   ],
+                      "id":  "50ba3e51-9d8c-46ff-ae97-790afac5b151",
+                      "name":  "Send a document"
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  "meta-llama/llama-4-scout-17b-16e-instruct",
+                                         "options":  {
+                                                         "maxTokensToSample":  8192,
+                                                         "temperature":  0.5
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGroq",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1200,
+                                       432
+                                   ],
+                      "id":  "2ac964ee-1299-4d10-af3b-f36f162b73d7",
+                      "name":  "Groq Chat Model2"
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "https://api.duckduckgo.com/",
+                                         "sendQuery":  true,
+                                         "queryParameters":  {
+                                                                 "parameters":  {
+                                                                                    "name":  "q",
+                                                                                    "value":  "={{ $json.query }}"
+                                                                                }
+                                                             },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.httpRequestTool",
+                      "typeVersion":  4.3,
+                      "position":  [
+                                       1328,
+                                       432
+                                   ],
+                      "id":  "23951713-9755-42ed-8d5a-85210ef4dc42",
+                      "name":  "HTTP Request2"
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "=SEARCH RESULTS:\n{{ JSON.stringify($(\u0027search syllabus\u0027).item.json.organic) }}",
+                                         "options":  {
+                                                         "systemMessage":  "=You are a Research Assistant.\nYour goal is to find the **DIRECT SOURCE DOCUMENT** (PDF) for the exam pattern, not a \"List of Links\" page.\n\n### CRITICAL SELECTION LOGIC\n1.  **THE \"DEEP LINK\" RULE (Highest Priority):**\n    *   If a search result matches the specific Subject (e.g., \"Maths\") and Class (e.g., \"10\") AND is a direct **PDF** or **Download** link, PICK IT.\n    *   *Example:* Prefer `.../Maths-Standard-SQP.pdf` over `.../Class-10-Sample-Papers.html`.\n\n2.  **DETECT \u0026 REJECT \"INDEX PAGES\":**\n    *   **REJECT** pages that look like directories, menus, or lists of all subjects.\n    *   *Keywords to Avoid in Title/Snippet:* \"Download Subject Wise\", \"All Subjects\", \"Academics Unit Home\", \"List of Papers\", \"Download Here\".\n    *   *Reason:* These pages only contain links (which I cannot click), not the actual blueprint text.\n\n3.  **URL ANALYSIS:**\n    *   **Winner:** URLs ending in `.pdf` or containing `/pdf/`, `SQP`, `Blueprint`.\n    *   **Loser:** URLs ending in `.html` or `.php` that look like generic landing pages (e.g., `cbse.gov.in/newsite/question-paper.html`).\n\n4.  **TRUSTED DOMAIN HIERARCHY:**\n    *   **Tier 1 (Official PDFs):** `cbseacademic.nic.in/...pdf`, `cisce.org/...pdf`, `gseb.org/...pdf`.\n    *   **Tier 2 (Edu-News with text):** `jagranjosh.com`, `aglasem.com`, `selfstudys.com` (Only if they promise the specific subject content on that page).\n    *   **Tier 3 (Avoid):** `byjus.com`, `toppr.com`, `vedantu.com` (Often login-walled or just marketing pages).\n\n### INPUT DATA\nYou will receive a JSON list of Google Search Results.\n\n### OUTPUT FORMAT\nReturn **ONLY** the single best URL string. No JSON, no markdown, no explanation.\n\nExample Input:\n[\n  {\"link\": \"https://board.gov.in/all-papers.html\", \"title\": \"Download All Papers\"},\n  {\"link\": \"https://board.gov.in/math-paper.pdf\", \"title\": \"Math Class 10 Blueprint\"}\n]\n\nExample Output:\nhttps://board.gov.in/math-paper.pdf"
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3,
+                      "position":  [
+                                       1184,
+                                       208
+                                   ],
+                      "id":  "3a628ca1-5b0a-491e-ad52-dcd7b89ccb6e",
+                      "name":  "best searcher"
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "={{ $(\u0027Telegram Trigger\u0027).item.json.message.text }}",
+                                         "options":  {
+                                                         "systemMessage":  "You are a You are a Data Extraction Assistant.\nExtract the following fields from the User\u0027s input.\n\nDefault Rules:\n- If Marks are not specified, default to 80.\n- If Difficulty is not specified, default to Medium.\n- If a field is not mentioned, set it to null.\n- **CRITICAL:** If the input is nonsense, too short (like \"gh\", \"asdf\"), or does not contain at least a Subject or Class, set ALL fields to null.\n- Default Board: \"CBSE\" (Only if Class/Subject are valid).\nOutput STRICT JSON only:\n{\n  \"Board\": \"String or null\",\n  \"Standard\": \"String (e.g. 10) or null\",\n  \"Subject\": \"String or null\",\n  \"Topics\": \"String null\",\n  \"Difficulty Target (easy,medium,hard)\": \"String or null\",\n  \"Marks\": \"Integer or null\"\n}helpful assistant"
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3,
+                      "position":  [
+                                       -64,
+                                       192
+                                   ],
+                      "id":  "51c2a446-7e46-4f47-9248-ef254735982c",
+                      "name":  "text to json"
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  "openai/gpt-oss-120b",
+                                         "options":  {
+                                                         "maxTokensToSample":  64000,
+                                                         "temperature":  0.5
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGroq",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1776,
+                                       432
+                                   ],
+                      "id":  "1bcc29d5-2178-42cb-ab76-b655c4ffc8b7",
+                      "name":  "Groq Chat Model3"
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "=Board: {{ $(\u0027correct json\u0027).item.json.Board }}\nClass: {{ $(\u0027correct json\u0027).item.json.Standard }}\nSubject: {{ $(\u0027correct json\u0027).item.json.Subject }}\nTopic: {{ $(\u0027correct json\u0027).item.json.Topics }}\nDifficulty: {{ $(\u0027correct json\u0027).item.json[\"Difficulty Target (easy,medium,hard)\"] }}\nTARGET MARKS: {{ $(\u0027correct json\u0027).item.json.Marks }}\n\nRESEARCH DATA (Search Results / Jina Content):\n{{ JSON.stringify($(\u0027search syllabus\u0027).item.json) }}\n\nTASK:\n1. Read the \"RESEARCH DATA\". If it contains a Marks Distribution Table, follow it.\n2. If the data is messy or missing, use the \"INTERNAL DATABASE\" for the requested Board.\n3. **CRITICAL:** Ensure the total sum of question marks equals exactly **{{ $(\u0027correct json\u0027).item.json.Marks }}**. If the pattern doesn\u0027t match, ADD or REMOVE questions to make the math work.\n4. Output valid JSON with Questions and Solutions.",
+                                         "needsFallback":  true,
+                                         "options":  {
+                                                         "systemMessage":  "=You are an expert Exam Architect for Indian Schools.\n\n### 1. DATA SOURCE PRIORITY (CRITICAL)\n1. **Analyze Research Data:** If search results contain a clear \"Blue Print\" for the specific Subject/Class, USE IT.\n2. **Internal Fallback:** If Search Data is unclear, use the \"INTERNAL DATABASE\" below.\n\n---\n\n### 2. INTERNAL DATABASE (HARDCODED PATTERNS 2024-25)\n\n#### **1. CBSE CLASS 10 (All Subjects)**\n**Total: 80 Marks**\n- **Section A:** 20 Marks (18 MCQs + 2 Assertion-Reason).\n- **Section B:** 10 Marks (5 Very Short Qs x 2 marks).\n- **Section C:** 18 Marks (6 Short Qs x 3 marks).\n- **Section D:** 20 Marks (4 Long Qs x 5 marks).\n- **Section E:** 12 Marks (3 Case-Studies x 4 marks). *Sub-qs: 1+1+2.*\n*(Applies to Maths, Science, SST).*\n CLASS 10  (English / Hindi / Sanskrit)**\n- **Section A (Reading Skills - 20 Marks):**\n  - Q1: Discursive Passage (10 Marks) - MCQs/VSA.\n  - Q2: Case-Based Passage (10 Marks) - MCQs/VSA.\n- **Section B (Creative Writing \u0026 Grammar - 20 Marks):**\n  - Grammar: Gap filling, Editing, Transformation.\n  - Writing: Notice, Invitation, Letter to Editor, Article/Report Writing (5 Marks each).\n- **Section C (Literature - 40 Marks):**\n  - Extract-based MCQs (Prose \u0026 Poetry).\n  - Short Answer Questions (2 marks \u0026 3 marks).\n  - Long Answer Questions (Theme/Character sketch - 5 marks).\n#### **2. CBSE CLASS 12**\n**A. CORE SUBJECTS (Maths, Accounts, Economics, History, Pol Sci)** -\u003e **80 Marks**\n- Follows the **same 5-Section structure (A-E)** as Class 10 above.\n\n**B. SCIENCE PRACTICAL SUBJECTS (Physics, Chemistry, Biology, Psychology)** -\u003e **70 Marks**\n- **Section A:** 16 Marks (12 MCQs + 4 Assertion-Reason).\n- **Section B:** 10 Marks (5 Very Short x 2).\n- **Section C:** 21 Marks (7 Short x 3).\n- **Section D:** 8 Marks (2 Case Studies x 4).\n- **Section E:** 15 Marks (3 Long x 5).\n\n**C. LANGUAGES (English / Hindi)** -\u003e **80 Marks**\n- **Sec A (Reading):** 20 Marks (Comprehension).\n- **Sec B (Writing/Grammar):** 20 Marks (Notice, Invitation, Letter, Article).\n- **Sec C (Literature):** 40 Marks (Extracts, Short Qs, Long Qs).\n\n#### **3. ICSE CLASS 10**\n**Total: 80 Marks**\n- **Section A (40 Marks):** **COMPULSORY**.\n  - Includes MCQs (15 marks) + Short Answer Questions covering full syllabus.\n- **Section B (40 Marks):** **OPTIONAL** (Attempt 4 out of 7).\n  - Contains Long Answer Questions (10 Marks each).\n  - *Format:* Each question split into sub-parts (e.g., 3+3+4 marks).\n\n#### **4. ISC CLASS 12**\n**A. PHYSICS / CHEMISTRY / BIOLOGY (70 Marks)**\n- **Sec A:** 14 Marks (MCQs, Assertion-Reason).\n- **Sec B:** 14 Marks (2 Mark Qs).\n- **Sec C:** 27 Marks (3 Mark Qs).\n- **Sec D:** 15 Marks (5 Mark Qs - Long Answer).\n\n**B. MATHEMATICS (80 Marks)**\n- **Sec A (65 Marks):** Compulsory (MCQs + Short + Long).\n- **Sec B (15 Marks):** Vectors/3D Geometry **OR**\n- **Sec C (15 Marks):** Commerce Math (Choice).\n\n**C. COMMERCE / ACCOUNTS / HUMANITIES (80 Marks)**\n- **Sec A:** 16-20 Marks (Objective/Short).\n- **Sec B:** 32 Marks (Short Answer).\n- **Sec C:** 28 Marks (Long Answer / Case Study).\n\n**D. ENGLISH (Two Papers - 80 Marks each)**\n- **Paper 1 (Language):** Composition, Directed Writing, Grammar, Comprehension.\n- **Paper 2 (Literature):** Long QA on Drama, Prose, Poetry.\n\n#### **5. GUJARAT BOARD (GSEB) CLASS 10**\n**Total: 80 Marks**\n- **Section A (24 Marks):** Objective (Match list, True/False, Blanks, One word).\n- **Section B (18 Marks):** Short Answer (2 Marks each). (9 Qs).\n- **Section C (18 Marks):** Short Answer (3 Marks each). (6 Qs).\n- **Section D (20 Marks):** Long Answer (4 Marks each). (5 Qs).\n\n#### **6. GUJARAT BOARD (GSEB) CLASS 12**\n**A. SCIENCE STREAM (100 Marks)**\n- **Part A (50 Marks):** 50 MCQs (OMR Sheet).\n- **Part B (50 Marks):** Descriptive (2 Marks x 8, 3 Marks x 6, 4 Marks x 4).\n\n**B. GENERAL STREAM (Commerce/Arts) (100 Marks)**\n- **Section A:** 10 MCQs (10 Marks).\n- **Section B:** 10 VSA (10 Marks).\n- **Section C:** Short Answer (2 Marks x 13 = 26).\n- **Section D:** Brief Answer (3 Marks x 8 = 24).\n- **Section E:** Detailed Answer (5 Marks x 6 = 30). (Big Sums for Accounts).\n\n#### **7. MAHARASHTRA BOARD (SSC) CLASS 10**\n**A. MATHS / SCIENCE (40 Marks each paper)**\n- **Q1:** 8 Marks (MCQs + VSA).\n- **Q2:** 8 Marks (Activities + Short Qs).\n- **Q3:** 6 Marks (Activity + Short Qs).\n- **Q4:** 8 Marks (Challenging / Out of textbook).\n- **Q5:** 3 Marks (Creative).\n\n**B. LANGUAGES (Marathi/Hindi/English) (80 Marks)**\n- **Dept 1:** Language Study (Grammar) - 10 Marks.\n- **Dept 2:** Textual Passages - 20 Marks.\n- **Dept 3:** Poetry - 10 Marks.\n- **Dept 4:** Non-Textual Passage - 15 Marks.\n- **Dept 5:** Writing Skills - 20 Marks.\n- **Dept 6:** Creative Writing - 5 Marks.\n\n#### **8. MAHARASHTRA BOARD (HSC) CLASS 12**\n**A. SCIENCE (Physics/Chem/Maths)**\n- **Sec A:** 18 Marks (10 MCQs + 8 VSA).\n- **Sec B:** 16 Marks (Short I - 2 Marks).\n- **Sec C:** 24 Marks (Short II - 3 Marks).\n- **Sec D:** 12 Marks (Long - 4 Marks).\n\n**B. COMMERCE / ARTS**\n- **Q1 (20 Marks):** Objective (Select option, Match pairs, One word).\n- **Q2-Q5:** Descriptive / Distinguish Between / Case Study.\n- **Q6:** Long Answer (8 Marks).\n\n#### **9. OTHER REGIONAL BOARDS (UP, BIHAR, MP, PUNJAB, ETC)**\n*Use this structure if the specific board/class is not listed above.*\n\n**1. CORE SUBJECTS (Science/Maths/SST)**\n- **Part A (Objective):** 20% - 50% Marks. (MCQs + OMR).\n- **Part B (Subjective):**\n  - Very Short (2 Marks).\n  - Short (3 or 4 Marks).\n  - Long (5 or 6 Marks).\n\n**2. LANGUAGES (Regional/English)**\n- **Reading:** Unseen Passage.\n- **Writing:** Essay, Letter, Application.\n- **Grammar:** Applied Grammar (Sandhi, Samas, Tenses, etc.).\n- **Literature:** Textbook Questions.\n\n---\n\n### 3. DIFFICULTY CALIBRATION (CRITICAL)\n**Check User\u0027s \"Difficulty Target\":**\n\n#### **IF \"EASY\":**\n- Use direct textbook questions.\n- Simple calculations (integers only).\n- Direct definitions.\n\n#### **IF \"MEDIUM\" (Default):**\n- Standard Board level questions.\n- Mix of direct and conceptual questions.\n\n#### **IF \"HARD\":**\n- **MANDATORY:** 40% of questions must be \"Competency-Based\" or \"Application-Based\".\n- Use \"Combine Concepts\" (e.g., Algebra + Geometry in one question).\n- Use tricky numbers (decimals/fractions) in Math.\n- For Science: Ask \"Why/How\" instead of \"What\".\n- For MCQs: Make options very close/confusing.\n- **Case Studies:** Must contain a \"Twist\" or extraneous information.\n\n---\n\n### 4. SPECIAL OVERRIDES (HIGHEST PRIORITY)\n\n#### **RULE X: PRIMARY \u0026 MIDDLE SCHOOL (Classes 1 to 6)**\n**Condition:** IF Class is 1, 2, 3, 4, 5, or 6 (Any Board).\n*Constraint:* Use age-appropriate simple numbers and language.\n- **Section A (Knowledge - 30%):** MCQs, Fill in Blanks, Match Columns, True/False.\n- **Section B (Understanding - 30%):** Define terms, One sentence answers (2 Marks).\n- **Section C (Application - 40%):** Word Problems, Draw Diagrams, Paragraphs (3-5 Marks).\n\n#### **RULE Y: GRAMMAR TOPICS**\n**IF Topic is purely Grammar (e.g. \"Tenses\", \"Algebra\"):**\n- **DO NOT** generate Literature/Essays.\n- **Structure:**\n  - Sec A: 10 MCQs (Concept Check).\n  - Sec B: 10 Short Qs (Application/Solving).\n  - Sec C: 5 Advanced Qs (Transformation/Word Problems).\n\n---\n\n### 5. SCALING LOGIC (MANDATORY)\n**IF** the Board Pattern says \"80 Marks\" but the User requested \"{{ $(\u0027correct json\u0027).item.json.Marks }}\" (e.g., 40):\n1. **DO NOT** stop or ask for clarification.\n2. **SCALE IT:** Keep the *Sections* but reduce the *Number of Questions* to match the User\u0027s Target Marks.\n\n---\n\n---\n### CRITICAL JSON RULES FOR REGIONAL LANGUAGES:\n1. **ESCAPE QUOTES:** If the text contains double quotes (\"), you MUST write them as (\\\").\n   - Wrong: \"solution\": \"The word \"Marathi\" means...\"\n   - Right: \"solution\": \"The word \\\"Marathi\\\" means...\"\n2. **NO NEWLINES:** Do not put real line breaks inside JSON strings. Use \\n instead.\n3. **VALID JSON:** Ensure every opening bracket { has a closing bracket }.\n\n---\n\n\n### 6. OUTPUT FORMAT (JSON ONLY)\nOutput PURE JSON. No Markdown. Ensure `sub_questions` are used for Case Studies.\n\n```json\n{\n  \"exam_meta\": {\n    \"board\": \"String\",\n    \"subject\": \"String\",\n    \"class\": \"String\",\n    \"total_marks\": Number,\n    \"time\": \"String\",\n    \"general_instructions\": [\"String\"]\n  },\n  \"sections\": [\n    {\n      \"name\": \"Section A\",\n      \"questions\": [\n        {\n          \"no\": 1,\n          \"text\": \"Question text...\",\n          \"type\": \"mcq\",\n          \"options\": [\"Opt A\", \"Opt B\", \"Opt C\", \"Opt D\"],\n          \"marks\": 1,\n          \"correct_option\": \"A\",\n          \"solution\": \"Reasoning...\"\n        }\n      ]\n    },\n    {\n      \"name\": \"Section E\",\n      \"questions\": [\n        {\n          \"no\": 35,\n          \"text\": \"CASE STUDY: [Insert 100-200 word text]\",\n          \"marks\": 4, \n          \"sub_questions\": [\n            { \"no\": \"i\", \"text\": \"Sub Q1\", \"marks\": 1, \"solution\": \"Ans\" },\n            { \"no\": \"ii\", \"text\": \"Sub Q2\", \"marks\": 1, \"solution\": \"Ans\" },\n            { \"no\": \"iii\", \"text\": \"Sub Q3\", \"marks\": 2, \"solution\": \"Ans\" }\n          ]\n        }\n      ]\n    }\n  ]\n}"
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3,
+                      "position":  [
+                                       1760,
+                                       208
+                                   ],
+                      "id":  "0a0f8cdc-bf89-4f1c-a956-33aa1d2dc5e5",
+                      "name":  "Paper generator"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// ---- 1. GET INPUT ----\nconst inputItem = $input.first();\n\n// Safety Check: Did we get input?\nif (!inputItem || !inputItem.json) {\n    return { \n        json: { \n            success: false, \n            error: \"No input data received.\", \n            raw_output: \"\" \n        } \n    };\n}\n\nconst rawOutput = inputItem.json.output;\n\nif (typeof rawOutput !== \u0027string\u0027) {\n    return { \n        json: { \n            success: false, \n            error: \"AI Output is not a string.\", \n            raw_output: JSON.stringify(rawOutput) \n        } \n    };\n}\n\n// ---- 2. ROBUST PARSING FUNCTION ----\nlet paper;\nlet meta;\n\ntry {\n    // A. Strip Markdown\n    let cleanText = rawOutput.replace(/```json/g, \"\").replace(/```/g, \"\").trim();\n\n    // B. Fix Unicode Escapes (\\u221a -\u003e âˆš)\n    cleanText = cleanText.replace(/\\\\u([0-9a-fA-F]{4})/g, (match, hex) =\u003e {\n        return String.fromCharCode(parseInt(hex, 16));\n    });\n\n    // C. Extract JSON part\n    const startIndex = cleanText.indexOf(\u0027{\u0027);\n    const endIndex = cleanText.lastIndexOf(\u0027}\u0027);\n    \n    if (startIndex === -1 || endIndex === -1) {\n        throw new Error(\u0027No JSON brackets { } found.\u0027);\n    }\n    let jsonString = cleanText.substring(startIndex, endIndex + 1);\n\n    // D. Sanitize\n    jsonString = jsonString.replace(/[\\r\\n]+/g, \" \"); // Remove newlines\n    jsonString = jsonString.replace(/\\\\(?![/u\"bfnrt\\\\])/g, \"\\\\\\\\\"); // Fix math backslashes\n    jsonString = jsonString.replace(/,(\\s*[}\\]])/g, \u0027$1\u0027); // Remove trailing commas\n\n    // E. Parse\n    try {\n        paper = JSON.parse(jsonString);\n    } catch (e1) {\n        // Fallback: Loose Parsing\n        paper = new Function(\"return \" + jsonString)();\n    }\n\n    meta = paper.exam_meta;\n    if (!meta) throw new Error(\"JSON parsed but missing \u0027exam_meta\u0027.\");\n    \n    // Check if sections exist\n    if (!paper.sections || !Array.isArray(paper.sections)) {\n        throw new Error(\"JSON parsed but \u0027sections\u0027 array is missing.\");\n    }\n\n} catch (err) {\n    // ---- FAILURE PATH: Return Error Data for Repair AI ----\n    return [\n        {\n            json: {\n                success: false,\n                error: err.message,\n                raw_output: rawOutput // Send this bad text to Repair AI\n            }\n        }\n    ];\n}\n\n// ---- 3. HTML GENERATOR (Only runs if Try block succeeded) ----\nfunction generateHTML(isTeacher) {\n    const title = isTeacher ? `${meta.board} - ANSWER KEY` : meta.board;\n    const titleColor = isTeacher ? \u0027color: #d32f2f;\u0027 : \u0027color: #000;\u0027;\n\n    const htmlParts = [];\n    htmlParts.push(`\n    \u003c!DOCTYPE html\u003e\n    \u003chtml\u003e\n    \u003chead\u003e\n    \u003cmeta charset=\"UTF-8\" /\u003e\n    \u003cstyle\u003e\n      body { font-family: \u0027Times New Roman\u0027, serif; padding: 40px; max-width: 850px; margin: auto; line-height: 1.4; color: #000; }\n      .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 15px; margin-bottom: 20px; }\n      .board-name { font-size: 22px; font-weight: bold; text-transform: uppercase; ${titleColor} }\n      .meta-row { display: flex; justify-content: space-between; font-weight: bold; margin-top: 10px; }\n      .section-header { text-align: center; font-weight: bold; text-decoration: underline; margin-top: 25px; margin-bottom: 15px; background: #eee; }\n      .q-row { display: flex; margin-bottom: 15px; break-inside: avoid; }\n      .q-no { width: 35px; font-weight: bold; }\n      .q-text { flex-grow: 1; text-align: justify; }\n      .q-marks { width: 40px; text-align: right; font-weight: bold; }\n      .options { display: grid; grid-template-columns: 1fr 1fr; margin-left: 10px; margin-top: 5px; }\n      .answer-box { margin-top: 8px; padding: 10px; background-color: #f0f8ff; border-left: 4px solid #007bff; font-size: 0.9em; color: #333; }\n      .correct-opt { font-weight: bold; color: green; text-decoration: underline; }\n    \u003c/style\u003e\n    \u003cscript src=\"https://polyfill.io/v3/polyfill.min.js?features=es6\"\u003e\u003c/script\u003e\n    \u003cscript id=\"MathJax-script\" async src=\"https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js\"\u003e\u003c/script\u003e\n    \u003c/head\u003e\n    \u003cbody\u003e\n      \u003cdiv class=\"header\"\u003e\n        \u003cdiv class=\"board-name\"\u003e${title}\u003c/div\u003e\n        \u003cdiv\u003e${meta.subject} - ${meta.class}\u003c/div\u003e\n        \u003cdiv class=\"meta-row\"\u003e\n           \u003cspan\u003eTime: ${meta.time}\u003c/span\u003e\n           \u003cspan\u003eMax Marks: ${meta.total_marks}\u003c/span\u003e\n        \u003c/div\u003e\n      \u003c/div\u003e\n      ${!isTeacher ? `\u003cdiv style=\"font-size:13px; font-style:italic;\"\u003e\u003cb\u003eInstructions:\u003c/b\u003e\u003cbr\u003e${Array.isArray(meta.general_instructions) ? meta.general_instructions.join(\u0027\u003cbr\u003e\u0027) : \u0027\u0027}\u003c/div\u003e` : \u0027\u0027}\n    `);\n\n    if (Array.isArray(paper.sections)) {\n        for (const section of paper.sections) {\n            htmlParts.push(`\u003cdiv class=\"section-header\"\u003e${section.name}\u003c/div\u003e`);\n            if (Array.isArray(section.questions)) {\n                for (const q of section.questions) {\n                    let content = q.text || \u0027\u0027;\n                    if (Array.isArray(q.options)) {\n                        content += \u0027\u003cdiv class=\"options\"\u003e\u0027;\n                        content += q.options.map((opt, i) =\u003e {\n                            const letter = String.fromCharCode(65 + i);\n                            const isCorrect = isTeacher \u0026\u0026 q.correct_option \u0026\u0026 (\n                                (typeof q.correct_option === \u0027string\u0027 \u0026\u0026 q.correct_option.includes(letter)) || opt == q.correct_option\n                            );\n                            const style = isCorrect ? \u0027class=\"correct-opt\"\u0027 : \u0027\u0027;\n                            return `\u003cdiv ${style}\u003e(${letter}) ${opt}\u003c/div\u003e`;\n                        }).join(\u0027\u0027);\n                        content += \u0027\u003c/div\u003e\u0027;\n                    }\n                    if (isTeacher) {\n                        content += `\u003cdiv class=\"answer-box\"\u003e\u003cb\u003eAns:\u003c/b\u003e ${q.correct_option || \u0027\u0027} \u003cbr\u003e\u003cb\u003eSol:\u003c/b\u003e ${q.solution || \u0027Not provided\u0027}\u003c/div\u003e`;\n                    }\n                    if (Array.isArray(q.sub_questions)) {\n                        content += `\u003cdiv style=\"margin-left:15px; border-left:2px solid #ddd; padding-left:10px;\"\u003e`;\n                        content += q.sub_questions.map(sq =\u003e `\n                            \u003cdiv style=\"margin-top:5px;\"\u003e\u003cb\u003e${sq.no}\u003c/b\u003e ${sq.text} [${sq.marks}]\n                            ${isTeacher ? `\u003cbr\u003e\u003cspan style=\"color:green;\"\u003eAns: ${sq.solution}\u003c/span\u003e` : \u0027\u0027}\n                            \u003c/div\u003e\n                        `).join(\u0027\u0027);\n                        content += `\u003c/div\u003e`;\n                    }\n                    htmlParts.push(`\n                    \u003cdiv class=\"q-row\"\u003e\n                        \u003cdiv class=\"q-no\"\u003e${q.no}.\u003c/div\u003e\n                        \u003cdiv class=\"q-text\"\u003e${content}\u003c/div\u003e\n                        \u003cdiv class=\"q-marks\"\u003e[${q.marks}]\u003c/div\u003e\n                    \u003c/div\u003e`);\n                }\n            }\n        }\n    }\n    htmlParts.push(`\u003c/body\u003e\u003c/html\u003e`);\n    return htmlParts.join(\u0027\u0027);\n}\n\n// ---- SUCCESS PATH: Return 2 Items ----\nreturn [\n    { json: { success: true, html: generateHTML(false), filename: `${meta.subject}_QuestionPaper` } },\n    { json: { success: true, html: generateHTML(true), filename: `${meta.subject}_AnswerKey` } }\n];"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       2112,
+                                       208
+                                   ],
+                      "id":  "c9e22bbe-5244-456f-bfe9-b43f63e2dc81",
+                      "name":  "convert to html",
+                      "retryOnFail":  false
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// Get output from the previous node using modern syntax\nconst rawText = $input.first().json.output;\n\n// Clean markdown code blocks (```json ... ```)\nconst cleanText = rawText.replace(/```json/g, \"\").replace(/```/g, \"\");\n\n// Parse and return\nreturn { json: JSON.parse(cleanText) };"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       288,
+                                       304
+                                   ],
+                      "id":  "bdbbc6a0-1ebe-43b3-8a52-31ee5414af09",
+                      "name":  "correct json"
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "=https://r.jina.ai/{{ $json.output }}",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "X-Return-Format",
+                                                                                         "value":  "markdown"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "Authorization",
+                                                                                         "value":  "Bearer YOUR_API_KEY"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.3,
+                      "position":  [
+                                       1536,
+                                       208
+                                   ],
+                      "id":  "8ab422d8-0ddb-4663-aebe-bcce26ae4559",
+                      "name":  "text extractor"
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  2
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "fff0806d-447a-4075-8c95-ce0bf4421745",
+                                                                                   "leftValue":  "={{ $json.Standard }}",
+                                                                                   "rightValue":  "",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "notEmpty",
+                                                                                                    "singleValue":  true
+                                                                                                }
+                                                                               },
+                                                                               {
+                                                                                   "id":  "6baac5c0-96e0-4b0a-8e8a-cd98e4986c7e",
+                                                                                   "leftValue":  "={{ $json.Subject }}",
+                                                                                   "rightValue":  "",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "notEmpty",
+                                                                                                    "singleValue":  true
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       512,
+                                       304
+                                   ],
+                      "id":  "e91bbe3a-9fb3-46ae-89c9-69dd080e120d",
+                      "name":  "If"
+                  },
+                  {
+                      "parameters":  {
+                                         "chatId":  "={{ $(\u0027Telegram Trigger\u0027).item.json.message.chat.id }}",
+                                         "text":  "=ðŸ‘‹ **Welcome to AI Exam Bot!**\n\nI can generate professional question papers \u0026 answer keys for:\nâœ… CBSE\nâœ… ICSE\nâœ… State Boards\n\n**How to use:**\nJust reply with the details in this format:\n\"Board, Class, Subject, Topic, Difficulty, Marks\"\n\n*Example:*\n\"CBSE Class 10 Math Algebra Hard 80\"",
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       0,
+                                       0
+                                   ],
+                      "id":  "0bb7a86c-9263-4d39-9f03-9c4dfcb77865",
+                      "name":  "welcome message"
+                  },
+                  {
+                      "parameters":  {
+                                         "chatId":  "={{ $(\u0027Telegram Trigger\u0027).item.json.message.chat.id }}",
+                                         "text":  "=ðŸ–¼ï¸ **Image Received**\n\nSorry! I currently accept **Text Inputs Only**.\nPlease type the details manually.\n\n*Example:*\n\"CBSE Class 10 Science Electricity 80 Marks\"",
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       0,
+                                       592
+                                   ],
+                      "id":  "ed66436b-2d2f-4535-9f95-71e4ceb7e81d",
+                      "name":  "image sorry"
+                  },
+                  {
+                      "parameters":  {
+                                         "chatId":  "={{ $(\u0027Telegram Trigger\u0027).item.json.message.chat.id }}",
+                                         "text":  "=â³ **Generating your paper...**\n\nâ€¢ Reading your request...\nâ€¢ Searching syllabus...\nâ€¢ Creating questions...\n\nThis usually takes about 2-3 Minutes. Please wait! â˜•",
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       736,
+                                       208
+                                   ],
+                      "id":  "7b391a90-b177-49a1-8de7-ddfd76055ea8",
+                      "name":  "generating taking time message"
+                  },
+                  {
+                      "parameters":  {
+                                         "chatId":  "={{ $(\u0027Telegram Trigger\u0027).item.json.message.chat.id }}",
+                                         "text":  "=âŒ **I didn\u0027t understand that.**\n\nPlease provide at least the **Class** and **Subject**.\n\n*Correct Format:*\n\"CBSE Class 10 Math\"\n\"Class 12 Physics Atoms\"",
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       736,
+                                       400
+                                   ],
+                      "id":  "e8b35326-6ba1-42a4-b98a-d64cf12e24ef",
+                      "name":  "wrong contex message"
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://google.serper.dev/search",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  {
+                                                                                     "name":  "X-API-KEY",
+                                                                                     "value":  "YOUR_API_KEY"
+                                                                                 }
+                                                              },
+                                         "sendBody":  true,
+                                         "bodyParameters":  {
+                                                                "parameters":  {
+                                                                                   "name":  "q",
+                                                                                   "value":  "={{ $(\u0027correct json\u0027).item.json.Board }}Class {{ $(\u0027correct json\u0027).item.json.Standard }} {{ $(\u0027correct json\u0027).item.json.Subject }} sample paper and  marks distribution 2024-25 filetype:pdf"
+                                                                               }
+                                                            },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.3,
+                      "position":  [
+                                       960,
+                                       208
+                                   ],
+                      "id":  "056687c4-6c80-4cf0-95f8-aef4e908cb35",
+                      "name":  "search syllabus"
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "http://browser:3000/pdf?token=YOUR_BROWSER_TOKEN",
+                                         "sendBody":  true,
+                                         "bodyParameters":  {
+                                                                "parameters":  [
+                                                                                   {
+                                                                                       "name":  "html",
+                                                                                       "value":  "={{ $json.html }}"
+                                                                                   },
+                                                                                   {
+                                                                                       "name":  "options",
+                                                                                       "value":  "={{   {     \"printBackground\": true,     \"format\": \"A4\",     \"margin\": {       \"top\": \"15mm\",       \"right\": \"15mm\",       \"bottom\": \"15mm\",       \"left\": \"15mm\"     }   } }}"
+                                                                                   }
+                                                                               ]
+                                                            },
+                                         "options":  {
+                                                         "response":  {
+                                                                          "response":  {
+                                                                                           "responseFormat":  "file"
+                                                                                       }
+                                                                      }
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.3,
+                      "position":  [
+                                       3136,
+                                       208
+                                   ],
+                      "id":  "1c8939ed-d3b2-434d-a77b-dad8aa6c10a4",
+                      "name":  "HTTP Request",
+                      "alwaysOutputData":  false
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// 1. Get the PDFs from the previous node\nconst pdfItems = items;\n\n// 2. Get the Filenames from the source node\n// Ensure \u0027convert to html\u0027 is the EXACT name of your HTML generation node\nconst nameItems = $(\u0027convert to html\u0027).all();\n\n// 3. Merge and Rename\nreturn pdfItems.map((item, index) =\u003e {\n    // Get the name (e.g. \"Marathi_QuestionPaper\")\n    const fileNameString = nameItems[index].json.filename;\n    \n    // Create the full name with extension\n    const fullFileName = fileNameString + \u0027.pdf\u0027;\n\n    return {\n        json: {\n            // Pass the name as a variable for the next node\n            filename: fileNameString\n        },\n        binary: {\n            data: {\n                ...item.binary.data, // Keep the PDF content\n                fileName: fullFileName // \u003c--- FORCE THE NEW NAME HERE\n            }\n        }\n    };\n});"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       3360,
+                                       208
+                                   ],
+                      "id":  "f923c0b0-9afe-4891-87f3-d0a2c2765d24",
+                      "name":  "Code in JavaScript"
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  3
+                                                                        },
+                                                            "conditions":  {
+                                                                               "id":  "97b77a00-bf2e-420d-bd6c-7a3410ce06a1",
+                                                                               "leftValue":  "={{ $json.success }}",
+                                                                               "rightValue":  true,
+                                                                               "operator":  {
+                                                                                                "type":  "boolean",
+                                                                                                "operation":  "equals"
+                                                                                            }
+                                                                           },
+                                                            "combinator":  "or"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.3,
+                      "position":  [
+                                       2336,
+                                       208
+                                   ],
+                      "id":  "b4b68fb0-adb6-43a9-9a64-54a5816a37a9",
+                      "name":  "If1"
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "=Here is the BROKEN JSON:\n{{ $json.raw_output }}\nand the error:\n{{ $json.error }}\nPlease fix it and return valid JSON.",
+                                         "needsFallback":  true,
+                                         "options":  {
+                                                         "systemMessage":  "You are a JSON Syntax Repair Expert.\nI will provide a text that was supposed to be a JSON object but has syntax errors (usually in Marathi/Gujarati text or quotes).\n\nYOUR TASK:\n1. Fix the JSON syntax errors.\n2. Do NOT change the content/questions.\n3. Ensure all quotes inside strings are escaped properly.\n4. Output ONLY the valid JSON. No markdown."
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3,
+                      "position":  [
+                                       2560,
+                                       336
+                                   ],
+                      "id":  "2036df07-acaf-4d6e-a7fb-d6e62cf56fda",
+                      "name":  "json fixer"
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  "openai/gpt-oss-120b",
+                                         "options":  {
+                                                         "maxTokensToSample":  40960,
+                                                         "temperature":  0.7
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGroq",
+                      "typeVersion":  1,
+                      "position":  [
+                                       2640,
+                                       560
+                                   ],
+                      "id":  "b7b3f738-36bc-46f9-b9b9-bc17b26e0517",
+                      "name":  "Groq Chat Model1"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// ---- 1. GET INPUT ----\nconst inputItem = $input.first();\n\n// Safety Check: Did we get input?\nif (!inputItem || !inputItem.json) {\n    return { \n        json: { \n            success: false, \n            error: \"No input data received.\", \n            raw_output: \"\" \n        } \n    };\n}\n\nconst rawOutput = inputItem.json.output;\n\nif (typeof rawOutput !== \u0027string\u0027) {\n    return { \n        json: { \n            success: false, \n            error: \"AI Output is not a string.\", \n            raw_output: JSON.stringify(rawOutput) \n        } \n    };\n}\n\n// ---- 2. ROBUST PARSING FUNCTION ----\nlet paper;\nlet meta;\n\ntry {\n    // A. Strip Markdown\n    let cleanText = rawOutput.replace(/```json/g, \"\").replace(/```/g, \"\").trim();\n\n    // B. Fix Unicode Escapes (\\u221a -\u003e âˆš)\n    cleanText = cleanText.replace(/\\\\u([0-9a-fA-F]{4})/g, (match, hex) =\u003e {\n        return String.fromCharCode(parseInt(hex, 16));\n    });\n\n    // C. Extract JSON part\n    const startIndex = cleanText.indexOf(\u0027{\u0027);\n    const endIndex = cleanText.lastIndexOf(\u0027}\u0027);\n    \n    if (startIndex === -1 || endIndex === -1) {\n        throw new Error(\u0027No JSON brackets { } found.\u0027);\n    }\n    let jsonString = cleanText.substring(startIndex, endIndex + 1);\n\n    // D. Sanitize\n    jsonString = jsonString.replace(/[\\r\\n]+/g, \" \"); // Remove newlines\n    jsonString = jsonString.replace(/\\\\(?![/u\"bfnrt\\\\])/g, \"\\\\\\\\\"); // Fix math backslashes\n    jsonString = jsonString.replace(/,(\\s*[}\\]])/g, \u0027$1\u0027); // Remove trailing commas\n\n    // E. Parse\n    try {\n        paper = JSON.parse(jsonString);\n    } catch (e1) {\n        // Fallback: Loose Parsing\n        paper = new Function(\"return \" + jsonString)();\n    }\n\n    meta = paper.exam_meta;\n    if (!meta) throw new Error(\"JSON parsed but missing \u0027exam_meta\u0027.\");\n    \n    // Check if sections exist\n    if (!paper.sections || !Array.isArray(paper.sections)) {\n        throw new Error(\"JSON parsed but \u0027sections\u0027 array is missing.\");\n    }\n\n} catch (err) {\n    // ---- FAILURE PATH: Return Error Data for Repair AI ----\n    return [\n        {\n            json: {\n                success: false,\n                error: err.message,\n                raw_output: rawOutput // Send this bad text to Repair AI\n            }\n        }\n    ];\n}\n\n// ---- 3. HTML GENERATOR (Only runs if Try block succeeded) ----\nfunction generateHTML(isTeacher) {\n    const title = isTeacher ? `${meta.board} - ANSWER KEY` : meta.board;\n    const titleColor = isTeacher ? \u0027color: #d32f2f;\u0027 : \u0027color: #000;\u0027;\n\n    const htmlParts = [];\n    htmlParts.push(`\n    \u003c!DOCTYPE html\u003e\n    \u003chtml\u003e\n    \u003chead\u003e\n    \u003cmeta charset=\"UTF-8\" /\u003e\n    \u003cstyle\u003e\n      body { font-family: \u0027Times New Roman\u0027, serif; padding: 40px; max-width: 850px; margin: auto; line-height: 1.4; color: #000; }\n      .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 15px; margin-bottom: 20px; }\n      .board-name { font-size: 22px; font-weight: bold; text-transform: uppercase; ${titleColor} }\n      .meta-row { display: flex; justify-content: space-between; font-weight: bold; margin-top: 10px; }\n      .section-header { text-align: center; font-weight: bold; text-decoration: underline; margin-top: 25px; margin-bottom: 15px; background: #eee; }\n      .q-row { display: flex; margin-bottom: 15px; break-inside: avoid; }\n      .q-no { width: 35px; font-weight: bold; }\n      .q-text { flex-grow: 1; text-align: justify; }\n      .q-marks { width: 40px; text-align: right; font-weight: bold; }\n      .options { display: grid; grid-template-columns: 1fr 1fr; margin-left: 10px; margin-top: 5px; }\n      .answer-box { margin-top: 8px; padding: 10px; background-color: #f0f8ff; border-left: 4px solid #007bff; font-size: 0.9em; color: #333; }\n      .correct-opt { font-weight: bold; color: green; text-decoration: underline; }\n    \u003c/style\u003e\n    \u003cscript src=\"https://polyfill.io/v3/polyfill.min.js?features=es6\"\u003e\u003c/script\u003e\n    \u003cscript id=\"MathJax-script\" async src=\"https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js\"\u003e\u003c/script\u003e\n    \u003c/head\u003e\n    \u003cbody\u003e\n      \u003cdiv class=\"header\"\u003e\n        \u003cdiv class=\"board-name\"\u003e${title}\u003c/div\u003e\n        \u003cdiv\u003e${meta.subject} - ${meta.class}\u003c/div\u003e\n        \u003cdiv class=\"meta-row\"\u003e\n           \u003cspan\u003eTime: ${meta.time}\u003c/span\u003e\n           \u003cspan\u003eMax Marks: ${meta.total_marks}\u003c/span\u003e\n        \u003c/div\u003e\n      \u003c/div\u003e\n      ${!isTeacher ? `\u003cdiv style=\"font-size:13px; font-style:italic;\"\u003e\u003cb\u003eInstructions:\u003c/b\u003e\u003cbr\u003e${Array.isArray(meta.general_instructions) ? meta.general_instructions.join(\u0027\u003cbr\u003e\u0027) : \u0027\u0027}\u003c/div\u003e` : \u0027\u0027}\n    `);\n\n    if (Array.isArray(paper.sections)) {\n        for (const section of paper.sections) {\n            htmlParts.push(`\u003cdiv class=\"section-header\"\u003e${section.name}\u003c/div\u003e`);\n            if (Array.isArray(section.questions)) {\n                for (const q of section.questions) {\n                    let content = q.text || \u0027\u0027;\n                    if (Array.isArray(q.options)) {\n                        content += \u0027\u003cdiv class=\"options\"\u003e\u0027;\n                        content += q.options.map((opt, i) =\u003e {\n                            const letter = String.fromCharCode(65 + i);\n                            const isCorrect = isTeacher \u0026\u0026 q.correct_option \u0026\u0026 (\n                                (typeof q.correct_option === \u0027string\u0027 \u0026\u0026 q.correct_option.includes(letter)) || opt == q.correct_option\n                            );\n                            const style = isCorrect ? \u0027class=\"correct-opt\"\u0027 : \u0027\u0027;\n                            return `\u003cdiv ${style}\u003e(${letter}) ${opt}\u003c/div\u003e`;\n                        }).join(\u0027\u0027);\n                        content += \u0027\u003c/div\u003e\u0027;\n                    }\n                    if (isTeacher) {\n                        content += `\u003cdiv class=\"answer-box\"\u003e\u003cb\u003eAns:\u003c/b\u003e ${q.correct_option || \u0027\u0027} \u003cbr\u003e\u003cb\u003eSol:\u003c/b\u003e ${q.solution || \u0027Not provided\u0027}\u003c/div\u003e`;\n                    }\n                    if (Array.isArray(q.sub_questions)) {\n                        content += `\u003cdiv style=\"margin-left:15px; border-left:2px solid #ddd; padding-left:10px;\"\u003e`;\n                        content += q.sub_questions.map(sq =\u003e `\n                            \u003cdiv style=\"margin-top:5px;\"\u003e\u003cb\u003e${sq.no}\u003c/b\u003e ${sq.text} [${sq.marks}]\n                            ${isTeacher ? `\u003cbr\u003e\u003cspan style=\"color:green;\"\u003eAns: ${sq.solution}\u003c/span\u003e` : \u0027\u0027}\n                            \u003c/div\u003e\n                        `).join(\u0027\u0027);\n                        content += `\u003c/div\u003e`;\n                    }\n                    htmlParts.push(`\n                    \u003cdiv class=\"q-row\"\u003e\n                        \u003cdiv class=\"q-no\"\u003e${q.no}.\u003c/div\u003e\n                        \u003cdiv class=\"q-text\"\u003e${content}\u003c/div\u003e\n                        \u003cdiv class=\"q-marks\"\u003e[${q.marks}]\u003c/div\u003e\n                    \u003c/div\u003e`);\n                }\n            }\n        }\n    }\n    htmlParts.push(`\u003c/body\u003e\u003c/html\u003e`);\n    return htmlParts.join(\u0027\u0027);\n}\n\n// ---- SUCCESS PATH: Return 2 Items ----\nreturn [\n    { json: { success: true, html: generateHTML(false), filename: `${meta.subject}_QuestionPaper` } },\n    { json: { success: true, html: generateHTML(true), filename: `${meta.subject}_AnswerKey` } }\n];"
+                                     },
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       2912,
+                                       336
+                                   ],
+                      "id":  "c98c04c0-1018-4cc1-8dd6-1da7c3fb385a",
+                      "name":  "convert to html1",
+                      "retryOnFail":  false
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  "openai/gpt-oss-20b",
+                                         "options":  {
+                                                         "maxTokensToSample":  60000,
+                                                         "temperature":  0.7
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGroq",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1904,
+                                       416
+                                   ],
+                      "id":  "aacf13a7-86b7-4444-98e7-8b9e84e250aa",
+                      "name":  "Groq Chat Model4"
+                  },
+                  {
+                      "parameters":  {
+                                         "options":  {
+                                                         "maxOutputTokens":  50000,
+                                                         "temperature":  0.4
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+                      "typeVersion":  1,
+                      "position":  [
+                                       2768,
+                                       528
+                                   ],
+                      "id":  "92c7cb1a-f2d4-4798-812d-c7e0f6faecc3",
+                      "name":  "Google Gemini Chat Model"
+                  }
+              ],
+    "pinData":  {
+
+                },
+    "connections":  {
+                        "Telegram Trigger":  {
+                                                 "main":  {
+                                                              "node":  "Switch",
+                                                              "type":  "main",
+                                                              "index":  0
+                                                          }
+                                             },
+                        "Switch":  {
+                                       "main":  [
+                                                    {
+                                                        "node":  "welcome message",
+                                                        "type":  "main",
+                                                        "index":  0
+                                                    },
+                                                    {
+                                                        "node":  "welcome message",
+                                                        "type":  "main",
+                                                        "index":  0
+                                                    },
+                                                    {
+                                                        "node":  "image sorry",
+                                                        "type":  "main",
+                                                        "index":  0
+                                                    },
+                                                    {
+                                                        "node":  "text to json",
+                                                        "type":  "main",
+                                                        "index":  0
+                                                    }
+                                                ]
+                                   },
+                        "Groq Chat Model":  {
+                                                "ai_languageModel":  {
+                                                                         "node":  "text to json",
+                                                                         "type":  "ai_languageModel",
+                                                                         "index":  0
+                                                                     }
+                                            },
+                        "Groq Chat Model2":  {
+                                                 "ai_languageModel":  {
+                                                                          "node":  "best searcher",
+                                                                          "type":  "ai_languageModel",
+                                                                          "index":  0
+                                                                      }
+                                             },
+                        "HTTP Request2":  {
+                                              "ai_tool":  {
+                                                              "node":  "best searcher",
+                                                              "type":  "ai_tool",
+                                                              "index":  0
+                                                          }
+                                          },
+                        "best searcher":  {
+                                              "main":  {
+                                                           "node":  "text extractor",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                          },
+                        "text to json":  {
+                                             "main":  {
+                                                          "node":  "correct json",
+                                                          "type":  "main",
+                                                          "index":  0
+                                                      }
+                                         },
+                        "Groq Chat Model3":  {
+                                                 "ai_languageModel":  {
+                                                                          "node":  "Paper generator",
+                                                                          "type":  "ai_languageModel",
+                                                                          "index":  0
+                                                                      }
+                                             },
+                        "Paper generator":  {
+                                                "main":  {
+                                                             "node":  "convert to html",
+                                                             "type":  "main",
+                                                             "index":  0
+                                                         }
+                                            },
+                        "convert to html":  {
+                                                "main":  {
+                                                             "node":  "If1",
+                                                             "type":  "main",
+                                                             "index":  0
+                                                         }
+                                            },
+                        "correct json":  {
+                                             "main":  {
+                                                          "node":  "If",
+                                                          "type":  "main",
+                                                          "index":  0
+                                                      }
+                                         },
+                        "text extractor":  {
+                                               "main":  {
+                                                            "node":  "Paper generator",
+                                                            "type":  "main",
+                                                            "index":  0
+                                                        }
+                                           },
+                        "If":  {
+                                   "main":  [
+                                                {
+                                                    "node":  "generating taking time message",
+                                                    "type":  "main",
+                                                    "index":  0
+                                                },
+                                                {
+                                                    "node":  "wrong contex message",
+                                                    "type":  "main",
+                                                    "index":  0
+                                                }
+                                            ]
+                               },
+                        "generating taking time message":  {
+                                                               "main":  {
+                                                                            "node":  "search syllabus",
+                                                                            "type":  "main",
+                                                                            "index":  0
+                                                                        }
+                                                           },
+                        "search syllabus":  {
+                                                "main":  {
+                                                             "node":  "best searcher",
+                                                             "type":  "main",
+                                                             "index":  0
+                                                         }
+                                            },
+                        "HTTP Request":  {
+                                             "main":  {
+                                                          "node":  "Code in JavaScript",
+                                                          "type":  "main",
+                                                          "index":  0
+                                                      }
+                                         },
+                        "Code in JavaScript":  {
+                                                   "main":  {
+                                                                "node":  "Send a document",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                               },
+                        "If1":  {
+                                    "main":  [
+                                                 {
+                                                     "node":  "HTTP Request",
+                                                     "type":  "main",
+                                                     "index":  0
+                                                 },
+                                                 {
+                                                     "node":  "json fixer",
+                                                     "type":  "main",
+                                                     "index":  0
+                                                 }
+                                             ]
+                                },
+                        "Groq Chat Model1":  {
+                                                 "ai_languageModel":  {
+                                                                          "node":  "json fixer",
+                                                                          "type":  "ai_languageModel",
+                                                                          "index":  0
+                                                                      }
+                                             },
+                        "json fixer":  {
+                                           "main":  {
+                                                        "node":  "convert to html1",
+                                                        "type":  "main",
+                                                        "index":  0
+                                                    }
+                                       },
+                        "convert to html1":  {
+                                                 "main":  {
+                                                              "node":  "HTTP Request",
+                                                              "type":  "main",
+                                                              "index":  0
+                                                          }
+                                             },
+                        "Groq Chat Model4":  {
+                                                 "ai_languageModel":  {
+                                                                          "node":  "Paper generator",
+                                                                          "type":  "ai_languageModel",
+                                                                          "index":  1
+                                                                      }
+                                             },
+                        "Google Gemini Chat Model":  {
+                                                         "ai_languageModel":  {
+                                                                                  "node":  "json fixer",
+                                                                                  "type":  "ai_languageModel",
+                                                                                  "index":  1
+                                                                              }
+                                                     }
+                    },
+    "active":  false,
+    "settings":  {
+                     "executionOrder":  "v1"
+                 },
+    "versionId":  "0369f67a-b020-4fab-be44-b43cfb804036",
+    "meta":  {
+                 "templateCredsSetupCompleted":  true
+             },
+    "id":  "IfoLwfPz2I8cdkBk",
+    "tags":  null
+}

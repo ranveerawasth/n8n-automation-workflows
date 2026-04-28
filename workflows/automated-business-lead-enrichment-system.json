@@ -1,0 +1,329 @@
+﻿{
+    "name":  "Automated Lead Generation Workflow",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.chatTrigger",
+                      "typeVersion":  1.4,
+                      "position":  [
+                                       1920,
+                                       48
+                                   ],
+                      "id":  "a1c89a2c-730a-41a6-9457-84e90751544d",
+                      "name":  "When chat message received"
+                  },
+                  {
+                      "parameters":  {
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "url",
+                                                            "value":  "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit",
+                                                            "__regex":  "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "url",
+                                                           "value":  "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit",
+                                                           "__regex":  "https:\\/\\/docs\\.google\\.com\\/spreadsheets\\/d\\/[0-9a-zA-Z\\-_]+.*\\#gid=([0-9]+)"
+                                                       },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "856b043e-54c9-4ad3-805c-3f526880e707",
+                      "name":  "Read Existing Leads",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4,
+                      "position":  [
+                                       2144,
+                                       48
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const chatInput = $(\u0027When chat message received\u0027).first().json.chatInput;\nconst rowCount = $input.all().filter(r =\u003e r.json.BusinessName).length;\nconst currentStart = Math.floor(rowCount / 20) * 20;\n\n// Generate next 15 pages (15 Ã— 20 = 300 results)\nconst pages = [];\nfor (let i = 0; i \u003c 15; i++) {\n  pages.push({ json: { chatInput, start: currentStart + (i * 20) } });\n}\n\nreturn pages;"
+                                     },
+                      "id":  "44a5918b-00f3-496c-afbf-eab08108ef43",
+                      "name":  "Calculate Page Offset",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       2368,
+                                       48
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "https://serpapi.com/search.json",
+                                         "sendQuery":  true,
+                                         "queryParameters":  {
+                                                                 "parameters":  [
+                                                                                    {
+                                                                                        "name":  "engine",
+                                                                                        "value":  "google_local"
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "q",
+                                                                                        "value":  "={{ $json.chatInput }}"
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "start",
+                                                                                        "value":  "={{ $json.start }}"
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "api_key",
+                                                                                        "value":  "YOUR_API_KEY"
+                                                                                    }
+                                                                                ]
+                                                             },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "7c612d35-be93-446e-b2fe-2038117c8551",
+                      "name":  "Step 1: Search Maps",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4,
+                      "position":  [
+                                       2592,
+                                       48
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// Function node: robust Filter Leads (guarantees json objects; reports bad upstream items)\nconst safeGetExisting = () =\u003e {\n  try {\n    if (typeof $items === \u0027function\u0027) return $items(\u0027Read Existing Leads\u0027) || [];\n  } catch (e) {}\n  try {\n    const node = $node[\u0027Read Existing Leads\u0027];\n    if (node \u0026\u0026 node.json) return [node.json];\n  } catch (e) {}\n  return [];\n};\n\nconst existingRows = safeGetExisting();\nconst existingNames = new Set(\n  existingRows\n    .map(r =\u003e {\n      const name = r \u0026\u0026 r.json ? (r.json[\u0027name \u0027] || r.json.name || \u0027\u0027) : (r \u0026\u0026 (r.name || r[\u0027name \u0027]) || \u0027\u0027);\n      return String(name || \u0027\u0027).toLowerCase().trim();\n    })\n    .filter(Boolean)\n);\n\nconst seenThisRun = $getWorkflowStaticData(\u0027global\u0027) || {};\nif (!Array.isArray(seenThisRun.processedNames)) seenThisRun.processedNames = [];\nconst seenSet = new Set(seenThisRun.processedNames);\n\n// collect all incoming items safely\nconst allInput = (typeof $input?.all === \u0027function\u0027) ? $input.all() : (($input \u0026\u0026 $input.item) ? [$input.item] : []);\nif (!Array.isArray(allInput) || allInput.length === 0) {\n  return [{ json: { error: \u0027No incoming items.\u0027 } }];\n}\n\n// detect malformed upstream items (primitive or null json)\nfor (let i = 0; i \u003c allInput.length; i++) {\n  const it = allInput[i];\n  if (it \u0026\u0026 it.json !== undefined \u0026\u0026 (typeof it.json !== \u0027object\u0027 || it.json === null)) {\n    return [{ json: { error: `Upstream item ${i} has invalid json (must be an object).`, badValue: String(it.json).slice(0,200) } }];\n  }\n}\n\n// gather rawResults from every incoming item (concatenate if multiple)\nlet rawResults = [];\nfor (const it of allInput) {\n  const j = it \u0026\u0026 it.json ? it.json : {};\n  if (Array.isArray(j.local_results)) rawResults = rawResults.concat(j.local_results);\n}\n\nif (rawResults.length === 0) {\n  return [{ json: { error: \u0027No results available.\u0027 } }];\n}\n\nconst leads = rawResults\n  .map(r =\u003e ({\n    name: r?.title ? String(r.title) : \u0027\u0027,\n    rating: Number(r?.rating ?? 0) || 0,\n    phone: r?.phone ? String(r.phone) : \u0027\u0027,\n    address: r?.address ? String(r.address) : \u0027\u0027\n  }))\n  .filter(r =\u003e r.rating \u003e= 4.0)\n  .filter(r =\u003e {\n    const key = (r.name || \u0027\u0027).toLowerCase().trim();\n    if (!key) return false;\n    if (existingNames.has(key) || seenSet.has(key)) return false;\n    seenSet.add(key);\n    seenThisRun.processedNames.push(key);\n    return true;\n  })\n  .sort((a, b) =\u003e b.rating - a.rating);\n\nif (leads.length === 0) {\n  return [{ json: { error: \u0027No new qualifying leads.\u0027 } }];\n}\n\n// Return guaranteed object-under-json for every item\nreturn leads.map(item =\u003e ({\n  json: {\n    name: item.name,\n    rating: item.rating,\n    phone: item.phone,\n    address: item.address\n  }\n}));"
+                                     },
+                      "id":  "6b87432b-5a2f-4f53-9bb9-2053dd9bb596",
+                      "name":  "Filter Leads",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       2816,
+                                       48
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "https://serpapi.com/search.json",
+                                         "sendQuery":  true,
+                                         "queryParameters":  {
+                                                                 "parameters":  [
+                                                                                    {
+                                                                                        "name":  "engine",
+                                                                                        "value":  "google"
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "q",
+                                                                                        "value":  "={{ $json.name }} {{ $json.address }} instagram contact number"
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "api_key",
+                                                                                        "value":  "YOUR_API_KEY"
+                                                                                    }
+                                                                                ]
+                                                             },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "157c6d55-c44d-47ef-aca6-f7f9d12155be",
+                      "name":  "Step 2: Find IG \u0026 Phone",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4,
+                      "position":  [
+                                       3040,
+                                       48
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "mode":  "runOnceForEachItem",
+                                         "jsCode":  "const lead = $(\u0027Filter Leads\u0027).item.json;\n\nconst organic = $input.item.json.organic_results || [];\nconst textToSearch = organic.map(r =\u003e (r.link || \u0027\u0027) + \u0027 \u0027 + (r.snippet || \u0027\u0027)).join(\u0027 \u0027);\n\nconst igMatch = textToSearch.match(/https?:\\/\\/(?:www\\.)?instagram\\.com\\/[a-zA-Z0-9_.]+/i);\nconst instagram = igMatch ? igMatch[0] : \u0027Not Found\u0027;\n\nlet phone = lead.phone;\nif (!phone || phone.trim() === \u0027\u0027) {\n  const phoneMatch = textToSearch.match(/(?:\\+91[-. ]?)?[6-9]\\d{2}[-. ]?\\d{3}[-. ]?\\d{4}/);\n  phone = phoneMatch ? phoneMatch[0] : \u0027Not Found\u0027;\n}\n\nreturn {\n  json: {\n    BusinessName: lead.name,\n    Address: lead.address,\n    Rating: lead.rating,\n    Phone: phone,\n    Instagram: instagram\n  }\n};"
+                                     },
+                      "id":  "f71cb842-700f-4a39-ad70-b79800ddafcd",
+                      "name":  "Extract Contact Info (Regex)",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       3264,
+                                       48
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "append",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit",
+                                                            "mode":  "url"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "gid=YOUR_GID",
+                                                           "mode":  "list",
+                                                           "cachedResultName":  "Sheet1",
+                                                           "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit"
+                                                       },
+                                         "columns":  {
+                                                         "mappingMode":  "defineBelow",
+                                                         "value":  {
+                                                                       "name ":  "={{ $json.BusinessName }}",
+                                                                       "rating ":  "={{ $json.Rating }}",
+                                                                       "phone":  "={{ $json.Phone }}",
+                                                                       "address":  "={{ $json.Address }}",
+                                                                       "instagram":  "={{ $json.Instagram }}",
+                                                                       "email":  "={{ $json.Email }}",
+                                                                       "reviews":  "={{ $json.reviews }}"
+                                                                   },
+                                                         "matchingColumns":  null,
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "name ",
+                                                                            "displayName":  "name ",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "rating ",
+                                                                            "displayName":  "rating ",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "instagram",
+                                                                            "displayName":  "instagram",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "phone",
+                                                                            "displayName":  "phone",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "email",
+                                                                            "displayName":  "email",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "address",
+                                                                            "displayName":  "address",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "reviews",
+                                                                            "displayName":  "reviews",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true
+                                                                        }
+                                                                    ],
+                                                         "attemptToConvertTypes":  false,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "1a92e803-e2f7-4b5e-8e7a-c449dfd9c4d2",
+                      "name":  "Save to Google Sheets",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4,
+                      "position":  [
+                                       3488,
+                                       48
+                                   ]
+                  }
+              ],
+    "pinData":  {
+
+                },
+    "connections":  {
+                        "When chat message received":  {
+                                                           "main":  {
+                                                                        "node":  "Read Existing Leads",
+                                                                        "type":  "main",
+                                                                        "index":  0
+                                                                    }
+                                                       },
+                        "Read Existing Leads":  {
+                                                    "main":  {
+                                                                 "node":  "Calculate Page Offset",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                },
+                        "Calculate Page Offset":  {
+                                                      "main":  {
+                                                                   "node":  "Step 1: Search Maps",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               }
+                                                  },
+                        "Step 1: Search Maps":  {
+                                                    "main":  {
+                                                                 "node":  "Filter Leads",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                },
+                        "Filter Leads":  {
+                                             "main":  {
+                                                          "node":  "Step 2: Find IG \u0026 Phone",
+                                                          "type":  "main",
+                                                          "index":  0
+                                                      }
+                                         },
+                        "Step 2: Find IG \u0026 Phone":  {
+                                                             "main":  {
+                                                                          "node":  "Extract Contact Info (Regex)",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                         },
+                        "Extract Contact Info (Regex)":  {
+                                                             "main":  {
+                                                                          "node":  "Save to Google Sheets",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                         }
+                    },
+    "active":  false,
+    "settings":  {
+                     "executionOrder":  "v1"
+                 },
+    "versionId":  "cb1ed51a-f753-4e4c-9cf8-b5f7cef0ebde",
+    "meta":  {
+                 "templateCredsSetupCompleted":  true
+             },
+    "id":  "n5saJhaPphrGSNBa",
+    "tags":  null
+}
