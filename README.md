@@ -2,21 +2,11 @@
 
 A curated set of n8n workflows for automation, AI-assisted content generation, and data enrichment. This repository contains sanitized public exports of personal projects with credentials, tokens, spreadsheet IDs, webhook IDs, sample user data, and private email addresses removed.
 
+> Looking for the AI question paper generator? It has grown into **[Pariksha](https://github.com/ranveerawasth/pariksha)**, a full exam platform with textbook RAG, a fine-tuned intent classifier, and a website.
+
 ## Included Workflows
 
-### 1. AI Question Paper and Answer Key Generator
-File: `workflows/ai-question-paper-and-answer-key-generator.json`
-
-An n8n workflow that accepts exam requests through Telegram, extracts structured inputs such as board, class, subject, topic, difficulty, and marks, researches board-specific paper patterns, generates a question paper and answer key using LLMs, repairs malformed JSON if needed, converts the output to PDF, and sends the final documents back through Telegram.
-
-Core areas:
-- Telegram bot automation
-- LLM orchestration with Groq and Gemini
-- Search and research workflow integration
-- JSON repair fallback handling
-- HTML to PDF generation
-
-### 2. AI-Powered Executive Newsletter Automation
+### 1. AI-Powered Executive Newsletter Automation
 File: `workflows/ai-powered-executive-newsletter-automation.json`
 
 An n8n workflow that reads recent AI and robotics news from RSS sources, consolidates the inputs, uses an AI agent to create a structured executive brief, formats the result into email-friendly HTML, and sends the final newsletter to recipients from a Google Sheet.
@@ -28,7 +18,7 @@ Core areas:
 - HTML email composition
 - Gmail and Google Sheets integration
 
-### 3. Automated Business Lead Enrichment System
+### 2. Automated Business Lead Enrichment System
 File: `workflows/automated-business-lead-enrichment-system.json`
 
 An n8n workflow that searches for local business leads, filters and enriches them with contact details such as phone numbers and Instagram profiles, and saves the cleaned output to Google Sheets.
@@ -56,13 +46,11 @@ Core areas:
 
 ## Tech Stack
 
-- n8n
+- n8n (AI Agent, structured output parser)
 - JavaScript
-- Telegram Bot API
+- Google Gemini
 - Google Sheets
 - Gmail
-- Groq
-- Google Gemini
 - Search and RSS integrations
 
 ## Repository Purpose
